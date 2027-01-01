@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131415"><title>SEMAR AI Movie Studio 2.0</title><meta name="description" content="Your AI-native virtual film production workspace."><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brandmark"><i></i><i></i><i></i></div><div><strong>SEMAR<span>.</span></strong><small>AI MOVIE STUDIO <em>2.0</em></small></div></div>
+ <div class="workspace"><div class="workspace-logo">S</div><div><b>SEMAR Studio</b><small>Production workspace</small></div><span class="local-dot"></span></div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav id="nav">
+ <button data-view="dashboard" class="active"><span class="ico" data-icon="grid"></span>Studio overview</button>
+ <button data-view="projects"><span class="ico" data-icon="film"></span>Projects<span class="nav-count" id="projectCount"></span></button>
+ <div class="nav-label">PRODUCTION</div>
+ <button data-view="muse"><span class="ico" data-icon="clap"></span>MUSE production desk</button>
+ <button data-view="script"><span class="ico" data-icon="file"></span>Script & story</button>
+ <button data-view="storyboard"><span class="ico" data-icon="story"></span>Storyboard</button>
+ <button data-view="shots"><span class="ico" data-icon="camera"></span>Shot manager</button>
+ <button data-view="assets"><span class="ico" data-icon="folder"></span>Asset library</button>
+ <button data-view="render"><span class="ico" data-icon="layers"></span>Render queue</button>
+ <div class="nav-label">AI INFRASTRUCTURE</div>
+ <button data-view="crew"><span class="ico" data-icon="users"></span>Virtual AI crew</button>
+ <button data-view="models"><span class="ico" data-icon="cpu"></span>Model Hub</button>
+ <button data-view="craft"><span class="ico" data-icon="camera"></span>Cinematic craft library</button>
+ <button data-view="skills"><span class="ico" data-icon="spark"></span>Skills engine</button>
+ </nav>
+ <div class="side-bottom"><div class="engine-status"><span></span><div><b>Studio sandbox</b><small>Local workspace · API not connected</small></div></div><button class="profile" id="exportWorkspace"><span class="avatar">SP</span><span><b>Studio Producer</b><small>Executive producer</small></span><span class="ico" data-icon="download"></span></button></div>
+</aside>
+<div class="main">
+ <header class="topbar"><button id="menuToggle" class="icon-btn mobile-menu" aria-label="Open navigation"><span class="ico" data-icon="menu"></span></button><div class="breadcrumbs"><span>Studio</span><span class="slash">/</span><b id="crumb">Overview</b></div><div class="topright"><button class="search-btn" id="searchButton" aria-label="Search workspace"><span class="ico" data-icon="search"></span><span>Search workspace</span><kbd>⌘ K</kbd></button><select id="activeProject" aria-label="Active project"></select><button class="icon-btn" id="helpButton" title="Workspace guide" aria-label="Workspace guide"><span class="ico" data-icon="help"></span></button></div></header>
+ <main id="page" tabindex="-1"></main>
+</div>
+</div>
+<div id="modal" class="overlay hidden" role="dialog" aria-modal="true"><div class="dialog" id="dialog"></div></div>
+<div id="toast" role="status"></div>
+<script src="muse-catalog.js"></script>
+<script src="app.js"></script>
+<script src="craft-data.js"></script>
+<script src="muse.js"></script>
+<script src="craft.js"></script></body></html>
