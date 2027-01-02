@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+!.env.example
+.semar-data
+.test-results
+.venv
+**/__pycache__
+**/*.pyc
