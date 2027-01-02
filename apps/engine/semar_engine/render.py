@@ -71,6 +71,6 @@ def render_movie(cfg,plan,assets,audio,storage,progress):
         if (v["width"],v["height"])!=(width,height) or abs(dur-total)>0.20 or v["codec_name"]!="h264" or v.get("avg_frame_rate")!="24/1" or aud!=bool(audio):raise RuntimeError("Final MP4 failed technical QA")
         # Decode entire final video; structural probe alone is insufficient.
         run([cfg.ffmpeg,"-v","error","-xerror","-nostdin","-protocol_whitelist","file,pipe","-i",str(output),"-map","0:v:0","-map","0:a:0?","-f","null","-"],timeout=120)
-        if output.stat().st_size>100*1024*1024:raise RuntimeError("Output exceeds render storage limit")
+        if output.stat().st_size>cfg.max_output_bytes:raise RuntimeError("Output exceeds render storage limit")
         content=output.read_bytes()
         return content,{"duration_seconds":dur,"width":width,"height":height,"fps":fps,"video_codec":"h264","has_audio":aud,"sha256":hashlib.sha256(content).hexdigest(),"bytes":len(content),"type":"rendered_assembly","verified_decode":True}

@@ -163,7 +163,7 @@ def create_app(cfg:Config|None=None,store=None,storage=None,auth_client=None):
     def download(jid:uuid.UUID,owner=Depends(auth)):
         j=owned("jobs",owner,jid)
         if j["kind"]!="render" or j["status"]!="succeeded" or not j.get("result") or not j["result"].get("verified_decode"):raise HTTPException(409,"No verified render output")
-        r=j["result"];data=storage.get(r["object_key"],100*1024*1024)
+        r=j["result"];data=storage.get(r["object_key"],cfg.max_output_bytes)
         if hashlib.sha256(data).hexdigest()!=r["sha256"]:raise HTTPException(409,"Render checksum mismatch")
         return Response(data,media_type="video/mp4",headers={"Content-Disposition":f'attachment; filename="semar-{jid}.mp4"'})
     if cfg.web_dir.is_dir():app.mount("/",StaticFiles(directory=cfg.web_dir,html=True),name="studio")

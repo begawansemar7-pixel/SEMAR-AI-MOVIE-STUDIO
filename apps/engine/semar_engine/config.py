@@ -28,6 +28,12 @@ class Config:
     ffmpeg: str = "ffmpeg"
     ffprobe: str = "ffprobe"
 
+    @property
+    def max_output_bytes(self):
+        # The shared Supabase staging bucket has a 50 MiB cap.
+        # Local composition retains the previous 100 MiB output limit.
+        return (50 if self.mode=="supabase" else 100) * 1024 * 1024
+
     @classmethod
     def from_env(cls):
         g=os.getenv

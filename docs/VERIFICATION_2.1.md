@@ -3,7 +3,7 @@ Completed in the development environment, 2 Jan 2027 (Asia/Jakarta).
 
 | Check | Result |
 |---|---|
-| 7 Python unittest cases | PASS |
+| 10 Python unittest cases | PASS (7 original plus 3 staging-driver checks; live external transports remain mocked for the additional driver test) |
 | Actual 12-second landscape two-shot H.264 render | PASS, 1280×720, 24 fps, SHA-256, full decode |
 | Actual portrait MP4 from uploaded video and authorized silent audio fixture | PASS, 720×1280, 4 seconds |
 | Auth, upload validation, exact approval + revision, idempotency | PASS |
@@ -14,11 +14,11 @@ Completed in the development environment, 2 Jan 2027 (Asia/Jakarta).
 | MUSE source integrity | PASS, 82 source blob hashes, 32 skills, 4 licenses, 16 profiles, 8 role documents, 131 recipes |
 | JS syntax / Python compilation | PASS |
 | Browser end-to-end/mobile visual test | BLOCKED: Chromium executable missing; test script supplied |
-| Docker Compose | NOT RUN: Docker unavailable |
+| Docker Compose | NOT RUN: Docker unavailable; separate staging YAML parsed |
 | Live Supabase PostgreSQL migration and SQL smoke test | PASS: separate namespace, server-only security-invoker views, private bucket metadata, service role inserts/claim/revision/leases, denied anon/authenticated privileges and rollback of all synthetic rows |
 | Existing Labs tables catalog fingerprint | PASS: unchanged before and after both migrations |
 | Supabase security/performance advisors | INFO only: deliberate RLS with no client policies; unused indexes on empty tables; new approval FK index added and missing-index finding resolved |
-| Live Supabase HTTP Auth/REST/Storage & external Model Hub | NOT RUN: requires secure server credentials and approved network-enabled runtime |
+| Live Supabase HTTP Auth/REST/Storage & external Model Hub | NOT RUN: requires approved network-enabled runtime and securely provided test-user tokens; staged test driver prepared and locally exercised |
 
 Proof file delivered separately: 12.000 seconds, 276,320 bytes, one H.264 visual stream, 1280×720, 24/1 fps, silent. SHA-256:
 `8c492464dd54b47827a23a936185d20a30c8b46d67e2266f6deb64b8a46c9d65`
