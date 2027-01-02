@@ -1,0 +1,17 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["engine-data:/app/.semar-data"]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+  worker:
+    build: .
+    env_file: .env
+    command: ["python","-m","semar_engine.worker"]
+    volumes: ["engine-data:/app/.semar-data"]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  engine-data:

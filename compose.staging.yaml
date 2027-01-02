@@ -1,0 +1,42 @@
+# Standalone staging runtime. Start with: docker compose -f compose.staging.yaml up --build -d
+# Use a 2+ CPU / 3+ GiB RAM host, private network or HTTPS reverse proxy.
+# This does not create or reset a database. Never expose the service-role key in a client.
+services:
+  api:
+    build: .
+    env_file: .env.staging
+    environment:
+      SEMAR_MODE: supabase
+      SEMAR_DATA_DIR: /tmp/semar-data
+      MODEL_HUB_ENABLE_EXTERNAL: "0"
+    ports: ["127.0.0.1:8080:8080"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 128
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/v1/health',timeout=5).read()"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 15s
+  worker:
+    build: .
+    env_file: .env.staging
+    environment:
+      SEMAR_MODE: supabase
+      SEMAR_DATA_DIR: /tmp/semar-data
+      MODEL_HUB_ENABLE_EXTERNAL: "0"
+    command: ["python", "-m", "semar_engine.worker"]
+    read_only: true
+    tmpfs: ["/tmp:size=768m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 128
+    restart: unless-stopped
