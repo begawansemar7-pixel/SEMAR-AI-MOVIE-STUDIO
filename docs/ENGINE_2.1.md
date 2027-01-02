@@ -23,7 +23,7 @@ flowchart LR
 The 2.1 engine runs a bounded, sequential production flow. Local mode uses deterministic templates, not an LLM. External mode uses three structured completions; the continuity role validates identifiers and exact duration mechanically, not appearance or artistic quality. Only the exact approved plan can create a render. Operators assign authorized assets to shots; current renderer is a composition engine, not a text-to-video generator. The MUSE corpus is retained as reference, not an unrestricted tool-executing crew.
 
 ## Supabase setup — isolated staging/local first
-No database or remote project was modified as part of implementation. Install the current Supabase CLI and Docker following official documentation (https://supabase.com/docs/guides/local-development). Use a dedicated development project. Do not run a reset on an existing shared or production database.
+The dedicated development schema remains available. An approved shared staging project has also been migrated with a separate namespace; see the shared-staging section below. Install the current Supabase CLI and Docker following official documentation (https://supabase.com/docs/guides/local-development). Never reset an existing shared or production database.
 
 1. Run `supabase init` from a **new, dedicated working copy** if no config exists. Run `supabase start` to create a local disposable Supabase stack.
 2. Create a migration with `supabase migration new semar_engine_v21`. Copy the contents of `supabase/schema/engine_v21.sql` into the generated migration file. Review schema, grants, existing auth/storage policies, and resource limits.
@@ -31,7 +31,7 @@ No database or remote project was modified as part of implementation. Install th
 4. Set server-side configuration using the approved project URL, publishable (or legacy anon) key, and **legacy service_role JWT**. Do not paste service keys in chat, web UI, or repository. Load secrets from local setup/deployment secret store. The current adapter uses legacy JWT-compatible service-role authentication; newer secret-key-only projects may need an adapter update.
 5. `SEMAR_MODE=supabase`, `SUPABASE_URL` (HTTPS staging origin or loopback HTTP for local CLI), `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=semar-engine-media-v21`. Both API and worker require identical settings. For local CLI, run the Python processes directly on the host so loopback resolves to local Supabase.
 6. Create two test Auth users, obtain a short-lived access token via the supported Supabase Auth client/login flow, open the engine, and use the user access token in the console. It is held in memory, not localStorage. Use the service key only on server. The console does not yet implement login/refresh.
-7. Run smoke cases: user A creates/approves/renders; user B cannot list, read or download A's projects/media/results; unprivileged direct Data API/storage requests are denied; verify actual bucket size limit and upload/storage deletion behavior; ensure same job is not claimed twice; simulate invalidated approval and expired lease. The supplied tests use network-free mocks, **not** a live database. A shared project with broad Storage policies requires independent audit; using an isolated project is recommended.
+7. Run smoke cases: user A creates/approves/renders; user B cannot list, read or download A's projects/media/results; unprivileged direct Data API/storage requests are denied; verify actual bucket size limit and upload/storage deletion behavior; ensure same job is not claimed twice; simulate invalidated approval and expired lease. The Python adapter tests use network-free mocks. The shared staging SQL smoke test additionally verifies real PostgreSQL permissions and state transitions; it does not verify external Auth/REST/Storage HTTP. A shared project with broad Storage policies requires independent audit; a dedicated project is preferred for credential isolation.
 
 ### Data model
 - `semar_v21_projects`: owner, brief, target duration/aspect/language, monotonic approval revision, approved plan ID and digest.
@@ -40,7 +40,23 @@ No database or remote project was modified as part of implementation. Install th
 - `semar_v21_claim`: service-only invoker function; `FOR UPDATE SKIP LOCKED`, transitions expired work to reconciliation rather than duplicate paid work.
 - Private Storage bucket: auto-generated UUID path per owner/project, no client policies defined, server gateway only.
 
-RLS and explicit grants block direct anonymous/authenticated access. Service-role execution bypasses RLS, so the API includes owner filters on each user-facing query; protecting the server key is mandatory. The schema source is not an applied remote migration. File and row creation are not a distributed transaction; failed/uncertain writes require reconciliation and orphan cleanup.
+RLS and explicit grants block direct anonymous/authenticated access. Service-role execution bypasses RLS, so the API includes owner filters on each user-facing query; protecting the server key is mandatory. The original dedicated-project schema source is not the shared-staging migration. File and row creation are not a distributed transaction; failed/uncertain writes require reconciliation and orphan cleanup.
+
+### Shared staging: isolated physical schema and API compatibility
+
+Use only on an explicitly approved shared staging project. The migration creates the physical schema `semar_movie_v21` and three tables (`projects`, `assets`, `jobs`), then provides service-role-only, auto-updatable `security_invoker` views named `public.semar_v21_projects`, `public.semar_v21_assets`, and `public.semar_v21_jobs`. The existing backend's REST paths are unchanged. The public claim RPC is security invoker with an empty search path. Do not expose the private schema by changing the global Data API settings.
+
+For the approved staging rollout, these two migrations were applied successfully on 2 Jan 2027 (Asia/Jakarta):
+- `supabase/schema/engine_v21_shared_staging.sql`: isolated schema, compatibility views, queue RPC, private bucket.
+- `supabase/schema/engine_v21_shared_staging_fk_index.sql`: covering index for approval foreign key.
+
+These files document the exact additive SQL. They are **alternatives** to the dedicated-project schema source, not cumulative with it. Use only one variant on a given project; don't reapply an already-recorded migration. Do not publish project-specific references or service-role keys in repositories.
+
+Preflight and postflight verified unchanged structure/constraints/indexes/grants/RLS-policy fingerprint for existing Labs tables, no existing storage buckets or storage policies, and no custom Auth user triggers. The migration adds only the new schema, three views, one RPC and a private 50 MiB bucket; it does not modify global Data API settings or existing storage policies. The staging bucket cap is lower than the renderer's 100 MiB local cap; larger outputs may be rejected by Storage. Direct client access is denied by grants, RLS and absence of Storage policies. Re-audit if broader Storage policies are added in the shared project.
+
+`scripts/verify-engine-staging.sql` is a real PostgreSQL smoke test for a newly empty Movie Studio staging schema, with intentionally rolled-back test users, projects, assets and jobs. It verifies inserts through the service-role views, owner query filters and foreign keys, request idempotency, queue claim, revision controls, lease recovery and denied client access. It refuses to run against an already populated Movie Studio queue or custom Auth triggers. No synthetic data remains after the test.
+
+Logical schema separation is **not** credential isolation. A project-wide service-role key is privileged over both applications. Keep it only in a protected, isolated server/worker environment; use a dedicated Supabase project for production where possible. Actual live HTTP Auth/Data API/Storage upload/download and an external Model Hub call still need an authorized secure runtime with credentials and network access. The existing Labs app was not redeployed.
 
 ## SEMAR Model Hub 2.0 integration
 The adapter accepts an operator-configured OpenAI-compatible endpoint, not a verified proprietary Model Hub endpoint. Check actual gateway URL, supported model alias, JSON response schema, model licensing, data retention and pricing before enabling. It calls `POST {MODEL_HUB_BASE_URL}/chat/completions` (base ends `/v1`).
@@ -80,7 +96,7 @@ Jobs persist after restart. A separate worker polls and claims work. A 30-minute
 
 ## Verified / unverified
 Actual local tests: two-shot 12-second landscape 1280×720 H.264/24fps decoded MP4, four-second portrait 720×1280 input-video and silent authorized audio fixture, auth and exact approval gates, invalid uploads, idempotency, concurrent queue claims and expiration, mocked Supabase Auth owner separation and REST owner filter, mocked three-call Model Hub structure. The previous 82 upstream source checks passed. A separate-process live HTTP smoke test also passed (static console served, API, worker, actual render and checksum-verified download).
-Real Supabase Postgres/Storage, external LLM, hosted deployment, Docker and browser test require environment-specific validation. The supplied optional browser script needs a functioning Chromium binary; the development environment's Chromium wrapper lacked the executable. No production rollout claimed.
+Real Supabase PostgreSQL schema and state transitions passed on approved shared staging. Live HTTP Auth/Data API/Storage, external LLM, hosted deployment, Docker and browser test require environment-specific validation. The supplied optional browser script needs a functioning Chromium binary; the development environment's Chromium wrapper lacked the executable. No production rollout claimed.
 
 ## Next phases
 1. Approved isolated Supabase staging, live RLS/Storage/end-to-end gate, real Model Hub validation with cost limits.

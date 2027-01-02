@@ -15,7 +15,10 @@ Completed in the development environment, 2 Jan 2027 (Asia/Jakarta).
 | JS syntax / Python compilation | PASS |
 | Browser end-to-end/mobile visual test | BLOCKED: Chromium executable missing; test script supplied |
 | Docker Compose | NOT RUN: Docker unavailable |
-| Live Supabase SQL/storage & external Model Hub | NOT RUN: no approved credentials/target |
+| Live Supabase PostgreSQL migration and SQL smoke test | PASS: separate namespace, server-only security-invoker views, private bucket metadata, service role inserts/claim/revision/leases, denied anon/authenticated privileges and rollback of all synthetic rows |
+| Existing Labs tables catalog fingerprint | PASS: unchanged before and after both migrations |
+| Supabase security/performance advisors | INFO only: deliberate RLS with no client policies; unused indexes on empty tables; new approval FK index added and missing-index finding resolved |
+| Live Supabase HTTP Auth/REST/Storage & external Model Hub | NOT RUN: requires secure server credentials and approved network-enabled runtime |
 
 Proof file delivered separately: 12.000 seconds, 276,320 bytes, one H.264 visual stream, 1280×720, 24/1 fps, silent. SHA-256:
 `8c492464dd54b47827a23a936185d20a30c8b46d67e2266f6deb64b8a46c9d65`

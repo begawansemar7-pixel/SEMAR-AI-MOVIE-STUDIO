@@ -2,7 +2,7 @@
 **Autonomous Film Production Engine** — from story idea to a verified MP4.
 
 ## Getting started
-The repository contains the existing 2.0 MUSE planning workspace and a new integrated 2.1 FastAPI engine. The 2.1 workflow is executable locally with SQLite, filesystem object storage, deterministic planning, human approval, and an actual separate FFmpeg worker. Supabase Auth/Data API/private Storage and an OpenAI-compatible Model Hub 2.0 connector are implemented but require configuration and integration testing against approved services.
+The repository contains the existing 2.0 MUSE planning workspace and a new integrated 2.1 FastAPI engine. The 2.1 workflow is executable locally with SQLite, filesystem object storage, deterministic planning, human approval, and an actual separate FFmpeg worker. Supabase Auth/Data API/private Storage and an OpenAI-compatible Model Hub 2.0 connector are implemented. The approved shared-staging PostgreSQL migration and SQL smoke test passed; live HTTP Auth/Storage and the external Model Hub require secure runtime configuration and testing. See the isolated shared-staging variant in the engine guide.
 
 Requirements: Python 3.12+, FFmpeg/ffprobe with libx264, modern browser. Node.js is required only for source verification.
 
